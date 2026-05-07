@@ -1,12 +1,13 @@
+import { useState } from "react";
 import type { CalendarEvent } from "../lib/api";
 
-const COLORS = [
-  "bg-[#6B5CE7]",
-  "bg-[#E75C8D]",
-  "bg-[#5CE7A0]",
-  "bg-[#E7A85C]",
-  "bg-[#5CA8E7]",
-  "bg-[#C45CE7]",
+const GRADIENT_COLORS = [
+  "linear-gradient(135deg, #6B5CE7, #5A4BD6)",
+  "linear-gradient(135deg, #4facfe, #3b82d6)",
+  "linear-gradient(135deg, #43e97b, #38c866)",
+  "linear-gradient(135deg, #fa709a, #d6608a)",
+  "linear-gradient(135deg, #f7971e, #d68a1a)",
+  "linear-gradient(135deg, #a18cd1, #8b7ab8)",
 ];
 
 function formatTime(event: CalendarEvent): string {
@@ -22,7 +23,7 @@ function formatTime(event: CalendarEvent): string {
       minute: "2-digit",
     });
 
-  return `${fmt(start)}${end ? ` - ${fmt(end)}` : ""}`;
+  return `${fmt(start)}${end ? ` – ${fmt(end)}` : ""}`;
 }
 
 function formatDate(event: CalendarEvent): string {
@@ -41,45 +42,64 @@ interface Props {
 }
 
 export default function EventCard({ event, index }: Props) {
-  const color = COLORS[index % COLORS.length];
+  const [hovered, setHovered] = useState(false);
+  const gradient = GRADIENT_COLORS[index % GRADIENT_COLORS.length];
 
   return (
     <a
       href={event.htmlLink}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-stretch rounded-xl bg-white/65 dark:bg-gray-800/65 border border-gray-200/50 dark:border-gray-700/50 overflow-hidden hover:shadow-md transition-shadow group"
+      className="block no-underline"
+      style={{
+        color: "inherit",
+        animation: `cal-fade-up 0.35s ease-out ${index * 0.05}s both`,
+      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <div className={`w-1.5 shrink-0 ${color}`} />
-
-      <div className="flex-1 px-4 py-3 min-w-0">
-        <p className="font-medium text-gray-900 dark:text-white text-sm truncate">
-          {event.summary}
-        </p>
-        <div className="flex items-center gap-3 mt-1 text-xs text-gray-500 dark:text-gray-400">
-          <span>{formatDate(event)}</span>
-          <span className="flex items-center gap-1">
-            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {formatTime(event)}
-          </span>
-        </div>
-        {event.location && (
-          <div className="flex items-center gap-1 mt-1 text-xs text-gray-500 dark:text-gray-400">
-            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-            </svg>
-            <span className="truncate">{event.location}</span>
+      <div
+        className="flex items-start gap-3.5 rounded-2xl px-4 py-3.5 transition-all duration-200 cursor-pointer"
+        style={{
+          background: hovered ? "var(--cal-card-hover-bg)" : "var(--cal-card-bg)",
+          border: `1px solid ${hovered ? "var(--cal-card-hover-border)" : "var(--cal-card-border)"}`,
+          transform: hovered ? "translateY(-1px)" : "translateY(0)",
+          boxShadow: hovered ? "0 4px 20px rgba(0,0,0,0.08)" : "none",
+        }}
+      >
+        <div
+          className="w-1 self-stretch rounded shrink-0"
+          style={{ background: gradient }}
+        />
+        <div className="flex-1 min-w-0">
+          <p
+            className="text-[14.5px] font-semibold truncate mb-1.5"
+            style={{ color: "var(--cal-text)", letterSpacing: "-0.01em", lineHeight: 1.3 }}
+          >
+            {event.summary}
+          </p>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5 text-[12.5px]" style={{ color: "var(--cal-text-secondary)" }}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--cal-meta-stroke)" strokeWidth="2" strokeLinecap="round">
+                <circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />
+              </svg>
+              <span>{formatDate(event)} · {formatTime(event)}</span>
+            </div>
+            {event.location && (
+              <div className="flex items-center gap-1.5 text-[12.5px]" style={{ color: "var(--cal-text-muted)" }}>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--cal-meta-stroke)" strokeWidth="2" strokeLinecap="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" /><circle cx="12" cy="10" r="3" />
+                </svg>
+                <span className="truncate">{event.location}</span>
+              </div>
+            )}
           </div>
-        )}
-      </div>
-
-      <div className="flex items-center pr-3 text-gray-300 dark:text-gray-600 group-hover:text-[#6B5CE7] transition-colors">
-        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
-        </svg>
+        </div>
+        <div className="shrink-0 self-center" style={{ color: "var(--cal-text-faint)" }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+          </svg>
+        </div>
       </div>
     </a>
   );

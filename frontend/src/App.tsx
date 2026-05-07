@@ -16,8 +16,8 @@ function App() {
 
   if (checking) {
     return (
-      <div className="min-h-svh bg-[#F8F6F1] dark:bg-[#0d0b1a] flex items-center justify-center">
-        <div className="text-gray-400 animate-pulse">Loading...</div>
+      <div className="min-h-svh flex items-center justify-center" style={{ background: "var(--cal-bg-gradient)" }}>
+        <div className="animate-pulse" style={{ color: "var(--cal-text-muted)" }}>Loading...</div>
       </div>
     );
   }

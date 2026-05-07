@@ -1,11 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+:root {
+  /* Core */
+  --cal-bg: #F8F6F1;
+  --cal-bg-gradient: linear-gradient(170deg, #F8F6F1 0%, #F3F0E8 40%, #EDE9DF 100%);
+  --cal-text: #2D2A24;
+  --cal-text-secondary: #7A756A;
+  --cal-text-muted: #B0AA9E;
+  --cal-text-faint: #CCC7BC;
+
+  /* Accent */
+  --cal-accent: #6B5CE7;
+  --cal-accent-light: rgba(107, 92, 231, 0.08);
+  --cal-accent-border: rgba(107, 92, 231, 0.15);
+  --cal-accent-hover: rgba(107, 92, 231, 0.14);
+  --cal-chip-color: #7A6FD1;
+
+  /* Header */
+  --cal-header-bg: rgba(248, 246, 241, 0.85);
+  --cal-header-border: rgba(0, 0, 0, 0.06);
+
+  /* User bubble */
+  --cal-user-bubble: linear-gradient(135deg, #6B5CE7, #5A4BD6);
+  --cal-user-shadow: 0 2px 16px rgba(107, 92, 231, 0.2);
+
+  /* Assistant bubble */
+  --cal-assistant-bg: rgba(0, 0, 0, 0.03);
+  --cal-assistant-border: rgba(0, 0, 0, 0.06);
+  --cal-assistant-text: #3D3930;
+
+  /* Cards */
+  --cal-card-bg: rgba(255, 255, 255, 0.65);
+  --cal-card-border: rgba(0, 0, 0, 0.06);
+  --cal-card-hover-bg: rgba(255, 255, 255, 0.9);
+  --cal-card-hover-border: rgba(107, 92, 231, 0.2);
+
+  /* Input */
+  --cal-input-bg: rgba(255, 255, 255, 0.5);
+  --cal-input-border: rgba(107, 92, 231, 0.12);
+  --cal-input-focus-border: rgba(107, 92, 231, 0.35);
+  --cal-input-focus-shadow: 0 0 30px rgba(107, 92, 231, 0.06);
+
+  /* Buttons */
+  --cal-btn-bg: rgba(0, 0, 0, 0.03);
+  --cal-btn-border: rgba(0, 0, 0, 0.06);
+  --cal-btn-color: rgba(0, 0, 0, 0.3);
+
+  /* Conflict */
+  --cal-conflict-bg: rgba(220, 53, 53, 0.04);
+  --cal-conflict-border: rgba(220, 53, 53, 0.12);
+  --cal-conflict-text: #C0392B;
+  --cal-conflict-badge: rgba(220, 53, 53, 0.08);
+
+  /* Misc */
+  --cal-scroll-thumb: rgba(107, 92, 231, 0.15);
+  --cal-ambient-glow: rgba(107, 92, 231, 0.04);
+  --cal-footer-bg: linear-gradient(to top, rgba(248, 246, 241, 0.97) 60%, transparent);
+  --cal-icon-stroke: #6B5CE7;
+  --cal-meta-stroke: rgba(122, 117, 106, 0.45);
+}
+
+.dark {
+  --cal-bg: #0d0b1a;
+  --cal-bg-gradient: linear-gradient(170deg, #0d0b1a 0%, #141028 40%, #1a1235 100%);
+  --cal-text: #e8e4f7;
+  --cal-text-secondary: rgba(180, 168, 255, 0.5);
+  --cal-text-muted: rgba(180, 168, 255, 0.45);
+  --cal-text-faint: rgba(180, 168, 255, 0.25);
+
+  --cal-accent: #7c6cff;
+  --cal-accent-light: rgba(124, 108, 255, 0.08);
+  --cal-accent-border: rgba(124, 108, 255, 0.2);
+  --cal-accent-hover: rgba(124, 108, 255, 0.18);
+  --cal-chip-color: #b8adff;
+
+  --cal-header-bg: rgba(10, 8, 24, 0.6);
+  --cal-header-border: rgba(255, 255, 255, 0.05);
+
+  --cal-user-bubble: linear-gradient(135deg, #7c6cff, #6555e0);
+  --cal-user-shadow: 0 2px 16px rgba(124, 108, 255, 0.25);
+
+  --cal-assistant-bg: rgba(255, 255, 255, 0.04);
+  --cal-assistant-border: rgba(255, 255, 255, 0.06);
+  --cal-assistant-text: #dbd5f5;
+
+  --cal-card-bg: rgba(255, 255, 255, 0.04);
+  --cal-card-border: rgba(255, 255, 255, 0.07);
+  --cal-card-hover-bg: rgba(255, 255, 255, 0.07);
+  --cal-card-hover-border: rgba(124, 108, 255, 0.25);
+
+  --cal-input-bg: rgba(255, 255, 255, 0.03);
+  --cal-input-border: rgba(124, 108, 255, 0.15);
+  --cal-input-focus-border: rgba(124, 108, 255, 0.45);
+  --cal-input-focus-shadow: 0 0 30px rgba(124, 108, 255, 0.08);
+
+  --cal-btn-bg: rgba(255, 255, 255, 0.04);
+  --cal-btn-border: rgba(255, 255, 255, 0.08);
+  --cal-btn-color: rgba(255, 255, 255, 0.4);
+
+  --cal-conflict-bg: rgba(255, 80, 80, 0.06);
+  --cal-conflict-border: rgba(255, 80, 80, 0.18);
+  --cal-conflict-text: #ff8a8a;
+  --cal-conflict-badge: rgba(255, 80, 80, 0.12);
+
+  --cal-scroll-thumb: rgba(124, 108, 255, 0.2);
+  --cal-ambient-glow: rgba(124, 108, 255, 0.08);
+  --cal-footer-bg: linear-gradient(to top, rgba(10, 8, 24, 0.95) 60%, transparent);
+  --cal-icon-stroke: #7c6cff;
+  --cal-meta-stroke: rgba(180, 168, 255, 0.6);
+}
+
 body {
   margin: 0;
+  font-family: 'DM Sans', 'SF Pro Display', -apple-system, sans-serif;
 }
 
 #root {
   min-height: 100svh;
+}
+
+/* Custom scrollbar */
+.cal-scroll::-webkit-scrollbar { width: 5px; }
+.cal-scroll::-webkit-scrollbar-track { background: transparent; }
+.cal-scroll::-webkit-scrollbar-thumb { background: var(--cal-scroll-thumb); border-radius: 10px; }
+
+/* Animations */
+@keyframes cal-bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+}
+
+@keyframes cal-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
