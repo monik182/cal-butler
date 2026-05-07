@@ -42,8 +42,9 @@ frontend/src/
 ## Key Patterns
 
 - **Cross-domain auth**: OAuth callback redirects to frontend with `?session=ID` in URL. Frontend stores in localStorage, sends as `Authorization: Bearer` header. Worker accepts both cookie and Bearer auth.
-- **API base URL**: `import.meta.env.PROD` switches between relative paths (dev, Vite proxy) and full worker URL (production).
+- **API base URL**: `import.meta.env.PROD` switches between relative paths (dev, Vite proxy) and full worker URL (production). The worker URL is hardcoded in `frontend/src/lib/api.ts` and `frontend/src/components/LoginScreen.tsx`.
 - **ALLOWED_ORIGIN**: Comma-separated list in `wrangler.toml`. CORS and OAuth redirect use it. The `/google` endpoint stores the requesting origin in D1 so the callback redirects to the correct frontend.
+- **ALLOWED_EMAILS**: Comma-separated list of authorized email addresses (set as worker secret). Only these Google accounts can complete the OAuth flow. Prevents unauthorized users from consuming Anthropic API credits.
 - **Tool use loop**: `claude.ts` loops until Claude stops calling tools, collecting calendar events from tool results to return as structured data alongside the text response.
 
 ## Commands
@@ -73,6 +74,7 @@ Worker secrets (set via `wrangler secret put`):
 - `GOOGLE_CLIENT_ID`
 - `GOOGLE_CLIENT_SECRET`
 - `COOKIE_SECRET`
+- `ALLOWED_EMAILS` — comma-separated list of authorized Google emails
 
 Worker vars (in `wrangler.toml`):
 - `ALLOWED_ORIGIN` — comma-separated frontend origins
