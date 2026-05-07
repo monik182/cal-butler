@@ -100,13 +100,16 @@ export async function executeTool(
   accessToken: string
 ): Promise<unknown> {
   switch (name) {
-    case "list_events":
-      return listEvents(
+    case "list_events": {
+      const events = await listEvents(
         accessToken,
         input.time_min as string,
         input.time_max as string,
         (input.max_results as number) ?? 20
       );
+      const now = new Date().toISOString();
+      return { current_time: now, events };
+    }
 
     case "get_event":
       return getEvent(accessToken, input.event_id as string);

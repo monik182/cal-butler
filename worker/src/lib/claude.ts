@@ -107,8 +107,8 @@ export async function handleChat(
         );
 
         // Collect events from list_events and create_event results
-        if (toolUse.name === "list_events" && Array.isArray(result)) {
-          collectedEvents.push(...(result as CalendarEvent[]));
+        if (toolUse.name === "list_events" && result && typeof result === 'object' && 'events' in result) {
+          collectedEvents.push(...((result as { events: CalendarEvent[] }).events));
         } else if (
           toolUse.name === "create_event" ||
           toolUse.name === "update_event" ||
