@@ -30,12 +30,17 @@ function getRedirectUri(req: Request): string {
 auth.get("/google", async (c) => {
   const state = generateId();
 
-  // Store state in D1 (expires in 10 minutes)
+  // Determine which frontend initiated the request
+  const origin = c.req.header("Referer")
+    ? new URL(c.req.header("Referer")!).origin
+    : c.env.ALLOWED_ORIGIN.split(",")[0];
+
+  // Store state + origin in D1 (expires in 10 minutes)
   const expiresAt = Math.floor(Date.now() / 1000) + 600;
   await c.env.DB.prepare(
-    "INSERT INTO oauth_states (state, expires_at) VALUES (?, ?)"
+    "INSERT INTO oauth_states (state, expires_at, redirect_origin) VALUES (?, ?, ?)"
   )
-    .bind(state, expiresAt)
+    .bind(state, expiresAt, origin)
     .run();
 
   const params = new URLSearchParams({
@@ -63,10 +68,10 @@ auth.get("/callback", async (c) => {
   // Verify state from D1
   const now = Math.floor(Date.now() / 1000);
   const row = await c.env.DB.prepare(
-    "DELETE FROM oauth_states WHERE state = ? AND expires_at > ? RETURNING state"
+    "DELETE FROM oauth_states WHERE state = ? AND expires_at > ? RETURNING state, redirect_origin"
   )
     .bind(state, now)
-    .first();
+    .first<{ state: string; redirect_origin: string }>();
 
   if (!row) {
     return c.text("Invalid or expired OAuth state", 400);
@@ -142,7 +147,7 @@ auth.get("/callback", async (c) => {
   const sessionId = await createSession(c.env.DB, userInfo.id);
   const isSecure = new URL(c.req.url).protocol === "https:";
 
-  const frontendUrl = new URL(c.env.ALLOWED_ORIGIN.split(",")[0]);
+  const frontendUrl = new URL(row.redirect_origin);
   frontendUrl.searchParams.set("session", sessionId);
 
   return new Response(null, {

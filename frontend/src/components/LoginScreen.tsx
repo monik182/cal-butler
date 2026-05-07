@@ -12,7 +12,7 @@ export default function LoginScreen() {
       </div>
 
       <a
-        href="/api/auth/google"
+        href={`${import.meta.env.PROD ? "https://cal-butler-api.monik182.workers.dev" : ""}/api/auth/google`}
         className="inline-flex items-center gap-3 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md transition-shadow text-gray-700 dark:text-gray-200 font-medium"
       >
         <svg className="w-5 h-5" viewBox="0 0 24 24">

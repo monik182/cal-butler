@@ -23,6 +23,10 @@ export interface ChatResponse {
   error?: string;
 }
 
+const API_BASE = import.meta.env.PROD
+  ? "https://cal-butler-api.monik182.workers.dev"
+  : "";
+
 const SESSION_KEY = "cal_butler_session";
 
 export function captureSessionFromUrl(): void {
@@ -49,7 +53,7 @@ function authHeaders(): Record<string, string> {
 }
 
 export async function fetchMe(): Promise<UserInfo | null> {
-  const res = await fetch("/api/auth/me", {
+  const res = await fetch(`${API_BASE}/api/auth/me`, {
     credentials: "include",
     headers: authHeaders(),
   });
@@ -58,7 +62,7 @@ export async function fetchMe(): Promise<UserInfo | null> {
 }
 
 export async function logout(): Promise<void> {
-  await fetch("/api/auth/logout", {
+  await fetch(`${API_BASE}/api/auth/logout`, {
     method: "POST",
     credentials: "include",
     headers: authHeaders(),
@@ -70,7 +74,7 @@ export async function sendMessage(
   messages: Array<{ role: "user" | "assistant"; content: string }>,
   timezone: string
 ): Promise<ChatResponse> {
-  const res = await fetch("/api/chat", {
+  const res = await fetch(`${API_BASE}/api/chat`, {
     method: "POST",
     credentials: "include",
     headers: {
