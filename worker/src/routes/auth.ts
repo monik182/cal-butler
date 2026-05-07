@@ -50,9 +50,8 @@ auth.get("/google", (c) => {
   ];
   if (isSecure) stateCookieParts.push("Secure");
 
-  return c.redirect(`${GOOGLE_AUTH_URL}?${params}`, 302, {
-    "Set-Cookie": stateCookieParts.join("; "),
-  });
+  c.header("Set-Cookie", stateCookieParts.join("; "));
+  return c.redirect(`${GOOGLE_AUTH_URL}?${params}`, 302);
 });
 
 auth.get("/callback", async (c) => {
@@ -143,9 +142,8 @@ auth.get("/callback", async (c) => {
   const sessionId = await createSession(c.env.DB, userInfo.id);
   const isSecure = new URL(c.req.url).protocol === "https:";
 
-  return c.redirect("/", 302, {
-    "Set-Cookie": setSessionCookie(sessionId, isSecure),
-  });
+  c.header("Set-Cookie", setSessionCookie(sessionId, isSecure));
+  return c.redirect("/", 302);
 });
 
 auth.get("/me", async (c) => {
