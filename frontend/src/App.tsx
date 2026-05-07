@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchMe, type UserInfo } from "./lib/api";
+import { fetchMe, captureSessionFromUrl, clearSession, type UserInfo } from "./lib/api";
 import LoginScreen from "./components/LoginScreen";
 import Chat from "./components/Chat";
 
@@ -8,6 +8,7 @@ function App() {
   const [checking, setChecking] = useState(true);
 
   useEffect(() => {
+    captureSessionFromUrl();
     fetchMe()
       .then(setUser)
       .finally(() => setChecking(false));
@@ -25,7 +26,7 @@ function App() {
     return <LoginScreen />;
   }
 
-  return <Chat user={user} onLogout={() => setUser(null)} />;
+  return <Chat user={user} onLogout={() => { clearSession(); setUser(null); }} />;
 }
 
 export default App;

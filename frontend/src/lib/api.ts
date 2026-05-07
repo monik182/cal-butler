@@ -23,8 +23,36 @@ export interface ChatResponse {
   error?: string;
 }
 
+const SESSION_KEY = "cal_butler_session";
+
+export function captureSessionFromUrl(): void {
+  const params = new URLSearchParams(window.location.search);
+  const session = params.get("session");
+  if (session) {
+    localStorage.setItem(SESSION_KEY, session);
+    // Clean URL
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+}
+
+export function getSession(): string | null {
+  return localStorage.getItem(SESSION_KEY);
+}
+
+export function clearSession(): void {
+  localStorage.removeItem(SESSION_KEY);
+}
+
+function authHeaders(): Record<string, string> {
+  const session = getSession();
+  return session ? { Authorization: `Bearer ${session}` } : {};
+}
+
 export async function fetchMe(): Promise<UserInfo | null> {
-  const res = await fetch("/api/auth/me", { credentials: "include" });
+  const res = await fetch("/api/auth/me", {
+    credentials: "include",
+    headers: authHeaders(),
+  });
   if (!res.ok) return null;
   return res.json();
 }
@@ -33,7 +61,9 @@ export async function logout(): Promise<void> {
   await fetch("/api/auth/logout", {
     method: "POST",
     credentials: "include",
+    headers: authHeaders(),
   });
+  clearSession();
 }
 
 export async function sendMessage(
@@ -43,7 +73,10 @@ export async function sendMessage(
   const res = await fetch("/api/chat", {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...authHeaders(),
+    },
     body: JSON.stringify({ messages, timezone }),
   });
 
