@@ -9,8 +9,12 @@ const app = new Hono<{ Bindings: Env }>();
 app.use(
   "/api/*",
   cors({
-    origin: (origin, c) => c.env.ALLOWED_ORIGIN,
+    origin: (origin, c) => {
+      const allowed = c.env.ALLOWED_ORIGIN.split(",");
+      return allowed.includes(origin) ? origin : allowed[0];
+    },
     credentials: true,
+    allowHeaders: ["Content-Type", "Authorization"],
   })
 );
 

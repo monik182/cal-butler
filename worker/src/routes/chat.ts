@@ -12,7 +12,7 @@ const RATE_LIMIT = 20; // requests per window
 const RATE_WINDOW = 60_000; // 1 minute
 
 chat.post("/", async (c) => {
-  const user = await getUserFromSession(c.env.DB, c.req.header("Cookie"));
+  const user = await getUserFromSession(c.env.DB, c.req.header("Cookie"), c.req.header("Authorization"));
   if (!user) {
     return c.json({ error: "Not authenticated" }, 401);
   }

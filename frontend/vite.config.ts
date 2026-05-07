@@ -24,7 +24,7 @@ export default defineConfig({
   ],
   server: {
     proxy: {
-      "/api": "http://localhost:8787",
+      "/api": "https://cal-butler-api.monik182.workers.dev",
     },
   },
 });

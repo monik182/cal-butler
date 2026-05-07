@@ -30,7 +30,7 @@ export function setSessionCookie(sessionId: string, isSecure: boolean): string {
     `${SESSION_COOKIE}=${sessionId}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    `SameSite=${isSecure ? "None" : "Lax"}`,
     `Max-Age=${SESSION_TTL}`,
   ];
   if (isSecure) parts.push("Secure");
@@ -42,7 +42,7 @@ export function clearSessionCookie(isSecure: boolean): string {
     `${SESSION_COOKIE}=`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    `SameSite=${isSecure ? "None" : "Lax"}`,
     "Max-Age=0",
   ];
   if (isSecure) parts.push("Secure");
@@ -60,11 +60,21 @@ export function getSessionIdFromCookie(
   return match ? match.split("=")[1] : null;
 }
 
+export function getSessionIdFromAuth(
+  authHeader: string | undefined
+): string | null {
+  if (!authHeader) return null;
+  const match = authHeader.match(/^Bearer\s+(.+)$/);
+  return match ? match[1] : null;
+}
+
 export async function getUserFromSession(
   db: D1Database,
-  cookieHeader: string | undefined
+  cookieHeader: string | undefined,
+  authHeader?: string | undefined
 ): Promise<User | null> {
-  const sessionId = getSessionIdFromCookie(cookieHeader);
+  const sessionId =
+    getSessionIdFromAuth(authHeader) || getSessionIdFromCookie(cookieHeader);
   if (!sessionId) return null;
 
   const now = Math.floor(Date.now() / 1000);

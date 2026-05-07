@@ -27,9 +27,16 @@ function getRedirectUri(req: Request): string {
   return `${url.origin}/api/auth/callback`;
 }
 
-auth.get("/google", (c) => {
+auth.get("/google", async (c) => {
   const state = generateId();
-  const isSecure = new URL(c.req.url).protocol === "https:";
+
+  // Store state in D1 (expires in 10 minutes)
+  const expiresAt = Math.floor(Date.now() / 1000) + 600;
+  await c.env.DB.prepare(
+    "INSERT INTO oauth_states (state, expires_at) VALUES (?, ?)"
+  )
+    .bind(state, expiresAt)
+    .run();
 
   const params = new URLSearchParams({
     client_id: c.env.GOOGLE_CLIENT_ID,
@@ -41,17 +48,7 @@ auth.get("/google", (c) => {
     state,
   });
 
-  const stateCookieParts = [
-    `oauth_state=${state}`,
-    "Path=/",
-    "HttpOnly",
-    "SameSite=Lax",
-    "Max-Age=600",
-  ];
-  if (isSecure) stateCookieParts.push("Secure");
-
-  c.header("Set-Cookie", stateCookieParts.join("; "));
-  return c.redirect(`${GOOGLE_AUTH_URL}?${params}`, 302);
+  return Response.redirect(`${GOOGLE_AUTH_URL}?${params}`, 302);
 });
 
 auth.get("/callback", async (c) => {
@@ -59,16 +56,20 @@ auth.get("/callback", async (c) => {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
 
-  // Verify state
-  const cookies = c.req.header("Cookie") ?? "";
-  const storedState = cookies
-    .split(";")
-    .map((c) => c.trim())
-    .find((c) => c.startsWith("oauth_state="))
-    ?.split("=")[1];
+  if (!code || !state) {
+    return c.text("Missing code or state", 400);
+  }
 
-  if (!code || !state || state !== storedState) {
-    return c.text("Invalid OAuth callback", 400);
+  // Verify state from D1
+  const now = Math.floor(Date.now() / 1000);
+  const row = await c.env.DB.prepare(
+    "DELETE FROM oauth_states WHERE state = ? AND expires_at > ? RETURNING state"
+  )
+    .bind(state, now)
+    .first();
+
+  if (!row) {
+    return c.text("Invalid or expired OAuth state", 400);
   }
 
   // Exchange code for tokens
@@ -111,7 +112,6 @@ auth.get("/callback", async (c) => {
     picture?: string;
   };
 
-  const now = Math.floor(Date.now() / 1000);
   const expiresAt = now + tokens.expires_in;
 
   // Upsert user
@@ -142,14 +142,23 @@ auth.get("/callback", async (c) => {
   const sessionId = await createSession(c.env.DB, userInfo.id);
   const isSecure = new URL(c.req.url).protocol === "https:";
 
-  c.header("Set-Cookie", setSessionCookie(sessionId, isSecure));
-  return c.redirect("/", 302);
+  const frontendUrl = new URL(c.env.ALLOWED_ORIGIN.split(",")[0]);
+  frontendUrl.searchParams.set("session", sessionId);
+
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: frontendUrl.toString(),
+      "Set-Cookie": setSessionCookie(sessionId, isSecure),
+    },
+  });
 });
 
 auth.get("/me", async (c) => {
   const user = await getUserFromSession(
     c.env.DB,
-    c.req.header("Cookie")
+    c.req.header("Cookie"),
+    c.req.header("Authorization")
   );
 
   if (!user) {
