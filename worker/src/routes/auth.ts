@@ -117,6 +117,12 @@ auth.get("/callback", async (c) => {
     picture?: string;
   };
 
+  // Only allow specific users
+  const allowedEmails = (c.env.ALLOWED_EMAILS || "").split(",").map((e: string) => e.trim());
+  if (allowedEmails.length > 0 && allowedEmails[0] !== "" && !allowedEmails.includes(userInfo.email)) {
+    return c.text("Access denied. Your account is not authorized.", 403);
+  }
+
   const expiresAt = now + tokens.expires_in;
 
   // Upsert user

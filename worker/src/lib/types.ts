@@ -5,6 +5,7 @@ export interface Env {
   GOOGLE_CLIENT_SECRET: string;
   COOKIE_SECRET: string;
   ALLOWED_ORIGIN: string;
+  ALLOWED_EMAILS: string;
 }
 
 export interface User {
